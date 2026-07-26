@@ -15,7 +15,7 @@ IF(NOT IS_CLANG)
     set(IS_CLANG OFF CACHE BOOL "clang" FORCE)
 ENDIF(NOT IS_CLANG)
 
-SET(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Wall -Wextra -Wpedantic -march=native -std=c++23")
+SET(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Wall -Wextra -Wpedantic -Wfatal-errors -march=native -std=c++23")
 set(CMAKE_POSITION_INDEPENDENT_CODE ON)
 
 IF("${IS_CLANG}")
@@ -33,8 +33,6 @@ ELSE("${IS_CLANG}")
     message("gcc mode")
 
 ENDIF("${IS_CLANG}")
-
-set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Wfatal-errors")
 
 SUBDIRS(evie makoa ying tyra viktor alco)
 

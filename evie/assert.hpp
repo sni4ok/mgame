@@ -9,9 +9,11 @@
 void assert_func(char_cit info, char_cit func, char_cit file, int line);
 
 #ifdef NDEBUG
-    #define ASSERT(arg)
+    #define ASSERT(arg) {}
 #else
     #define ASSERT(arg) \
-    if(!(arg)) [[unlikely]]\
-        assert_func(#arg, __PRETTY_FUNCTION__, __FILE__, __LINE__)
+    { \
+        if(!(arg)) [[unlikely]] \
+            assert_func(#arg, __PRETTY_FUNCTION__, __FILE__, __LINE__); \
+    }
 #endif

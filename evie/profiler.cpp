@@ -135,7 +135,7 @@ void profiler::add(u64 counter_id, ttime_t time)
 
 void profiler::set_instance(profiler* p)
 {
-    ASSERT(!profiler_ptr || profiler_ptr == p);
+    ASSERT(!profiler_ptr || profiler_ptr == p)
     profiler_ptr = p;
 }
 

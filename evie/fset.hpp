@@ -210,9 +210,7 @@ struct pset : fset<type, comp, ppvector>
         if(it != this->data.end())
         {
             if(this->not_equal(*it, *k))
-            {
-                ASSERT(comp()(*k, *it));
-            }
+                ASSERT(comp()(*k, *it))
             else
             {
                 delete k;

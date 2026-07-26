@@ -60,7 +60,7 @@ protected:
     void __check_iterator(const type* it)
     {
         (void)it;
-        ASSERT(it >= buf && it <= buf + __size);
+        ASSERT(it >= buf && it <= buf + __size)
     }
 
 public:
@@ -264,12 +264,12 @@ public:
     }
     type& operator[](u64 elem)
     {
-        ASSERT(elem < __size);
+        ASSERT(elem < __size)
         return buf[elem];
     }
     const type& operator[](u64 elem) const
     {
-        ASSERT(elem < __size);
+        ASSERT(elem < __size)
         return buf[elem];
     }
     type& at(u64 elem)
@@ -362,7 +362,7 @@ public:
         return buf[__size - 1];
     }
     void pop_back() {
-        ASSERT(__size);
+        ASSERT(__size)
         __destroy(begin() + __size - 1);
         --__size;
     }
@@ -503,7 +503,7 @@ struct pvector : mvector<type*>
     }
     iterator insert(iterator it, type* v)
     {
-        ASSERT(v);
+        ASSERT(v)
         return {base::insert(it.it, v)};
     }
     void splice(pvector& r)

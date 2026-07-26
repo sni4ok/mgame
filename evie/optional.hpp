@@ -54,22 +54,22 @@ struct optional
     }
     const type& operator*() const
     {
-        ASSERT(initialized);
+        ASSERT(initialized)
         return value;
     }
     type& operator*()
     {
-        ASSERT(initialized);
+        ASSERT(initialized)
         return value;
     }
     const type* operator->() const
     {
-        ASSERT(initialized);
+        ASSERT(initialized)
         return &value;
     }
     type* operator->()
     {
-        ASSERT(initialized);
+        ASSERT(initialized)
         return &value;
     }
     bool operator==(const optional& v) const

@@ -46,12 +46,12 @@ public:
     }
     constexpr auto& back() const
     {
-        ASSERT(size_);
+        ASSERT(size_)
         return *(end() - 1);
     }
     constexpr auto& front() const
     {
-        ASSERT(size_);
+        ASSERT(size_)
         return *data;
     }
     constexpr u64 size() const
@@ -64,12 +64,12 @@ public:
     }
     constexpr void resize(u64 size)
     {
-        ASSERT(size <= size_);
+        ASSERT(size <= size_)
         size_ = size;
     }
     constexpr void pop_back()
     {
-        ASSERT(size_);
+        ASSERT(size_)
         --size_;
     }
 };

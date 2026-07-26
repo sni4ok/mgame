@@ -19,7 +19,7 @@ class stack_singleton
 public:
     static void set_instance(base* instance)
     {
-        ASSERT((!get_impl() || get_impl() == instance) && "singleton already initialized");
+        ASSERT((!get_impl() || get_impl() == instance) && "singleton already initialized")
         get_impl() = instance;
     }
     static base& instance()

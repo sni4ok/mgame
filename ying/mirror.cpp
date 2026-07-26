@@ -101,7 +101,7 @@ void wstr(window& w, int y, int x, char_cit str, int n)
     if(!n)
         return;
 
-    ASSERT(y >= 0 && x >= 0 && n > 0 && u32(y) < w.rows && u32(x) < w.cols);
+    ASSERT(y >= 0 && x >= 0 && n > 0 && u32(y) < w.rows && u32(x) < w.cols)
     if(x + n + 1 > int(w.cols))
         n = w.cols - x - 1;
     e = mvwaddnstr(w, y, x, str, n);
@@ -152,7 +152,7 @@ struct decimal_fixed
         if(decimal)
         {
             u64 v = u64(p.value) % frac<type>();
-            ASSERT(decimal <= -type::exponent);
+            ASSERT(decimal <= -type::exponent)
             v /= __pow10[-type::exponent - decimal];
             s << "." << uint_fix{v, decimal, true};
         }
@@ -380,7 +380,7 @@ struct mirror::impl
     {
         __rows = (w.rows - 1) / y_views;
         __cols = w.cols / x_views;
-        ASSERT(__rows && __cols);
+        ASSERT(__rows && __cols)
         for(auto& v: views)
             v.books_printed.resize(__rows - 1);
         clear_books_printed();
@@ -532,7 +532,7 @@ struct mirror::impl
         i32 it = get_top_order(c);
         e = attron(A_BOLD);
         u32 row = rows_from() + 1, re = row + __rows - 1, row_f = row;
-        ASSERT(re <= w.rows);
+        ASSERT(re <= w.rows)
 
         if(it < 0)
         {
@@ -543,7 +543,7 @@ struct mirror::impl
             auto i = c.ob->bids.begin();
             for(; row != re; --b)
             {
-                ASSERT(b->first != price_t());
+                ASSERT(b->first != price_t())
                 print_book(c, w, true, b->first, b->second, row, row_f, r);
                 if(b == i)
                     break;
@@ -554,7 +554,7 @@ struct mirror::impl
             auto b = c.ob->asks.begin(), i = c.ob->asks.end();
             for(; row != re && b != i; ++b)
             {
-                ASSERT(b->first != price_t());
+                ASSERT(b->first != price_t())
                 print_book(c, w, false, b->first, b->second, row, row_f, r);
             }
         }

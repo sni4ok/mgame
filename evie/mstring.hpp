@@ -78,6 +78,12 @@ inline const mstring& lexical_cast(const mstring& str)
     return str;
 }
 
+template<>
+inline mstring lexical_cast<mstring>(char_cit from, char_cit to)
+{
+    return {from, to};
+}
+
 mstring operator+(str_holder l, str_holder r);
 
 template<typename t>

@@ -83,7 +83,7 @@ struct viktor
             {
                 message_book& mb = sn[m.level_id];
                 price_t price = m.price.value ? m.price : mb.price;
-                ASSERT(price.value);
+                ASSERT(price.value)
                 mb = m;
                 mb.price = price;
             }

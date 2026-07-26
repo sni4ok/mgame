@@ -44,7 +44,7 @@ struct lws_impl : emessages, lws_dump
 
     bool full(char_cit f, char_cit t) const
     {
-        ASSERT(t > f);
+        ASSERT(t > f)
 
         if(*(t - 1) != msg_end)
             return false;

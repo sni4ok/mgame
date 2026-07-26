@@ -50,13 +50,13 @@ public:
     }
     void pop_front(u64 count)
     {
-        ASSERT(from + count <= data.size());
+        ASSERT(from + count <= data.size())
         from += count;
         __pop_front_impl();
     }
     void pop_front()
     {
-        ASSERT(from < data.size());
+        ASSERT(from < data.size())
         ++from;
         __pop_front_impl();
     }
