@@ -24,7 +24,7 @@ stream& operator<<(stream& s, i128d v)
             v /= 10;
             ++p;
         }
-        return pair<i32, i32>{i32(v), p};
+        return pair2<i32>{i32(v), p};
     };
 
     auto decimal_pow = [](double v, u32 e)

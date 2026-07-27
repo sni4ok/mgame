@@ -17,12 +17,16 @@
 #define MPROFILE(id) PROFILE(id, time, mprofiler)
 #define RPROFILE(id) PROFILE(id, rdtsc, rprofiler)
 
-#define MPROFILE_TYPE(id, type, value) static const u64 CLINE(counter_id) = \
-    profiler_ptr->register_counter(id, profiler:: type); \
-    profiler_ptr->add(CLINE(counter_id), value);
+#define MPROFILE_TYPE(id, type, value) \
+    { \
+        static const u64 CLINE(counter_id) = \
+        profiler_ptr->register_counter(id, profiler:: type); \
+        profiler_ptr->add(CLINE(counter_id), value); \
+    }
 
 #define MPROFILE_USER(id, value) MPROFILE_TYPE(id, time, value)
 #define MPROFILE_COUNT(id, value) MPROFILE_TYPE(id, count, value)
+#define MPROFILE_COUNTER(id) MPROFILE_TYPE(id, counter, {1})
 
 class profiler
 {
@@ -47,7 +51,7 @@ class profiler
 public:
     enum type
     {
-        time, rdtsc, count
+        time, rdtsc, count, counter
     };
 
     u64 register_counter(const char* name, type t);

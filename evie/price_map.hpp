@@ -385,7 +385,7 @@ template<typename key, typename value, bool less = true, u32 price_cvt = 1000
     >
 struct price_map
 {
-    typedef ::pair<key, value> pair;
+    typedef ::pair2<key> pair;
     typedef key key_type;
     typedef value value_type;
     static const u64 elems = idx_root::elems * idx_node::elems;
@@ -436,7 +436,7 @@ struct price_map
             k.value = idx_root::elems * idx_node::elems - k.value;
 
         ASSERT(k.value >= 0)
-        ::pair<u64, u64> r(k.value / idx_node::elems, k.value % idx_node::elems);
+        ::pair2<u64> r(k.value / idx_node::elems, k.value % idx_node::elems);
         ASSERT(r.first <= idx_root::elems)
         return r;
     }

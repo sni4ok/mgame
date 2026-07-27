@@ -46,6 +46,6 @@ struct __limits<decimal>
 template<typename type>
 struct limits : __limits<type>
 {
-    static constexpr pair<type, type> min_max = {__limits<type>::min, __limits<type>::max};
+    static constexpr pair2<type> min_max = {__limits<type>::min, __limits<type>::max};
 };
 

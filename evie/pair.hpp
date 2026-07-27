@@ -60,3 +60,6 @@ auto& get(::pair<f, s>& p)
     return p.template get<i>();
 }
 
+template<typename type>
+using pair2 = pair<type, type>;
+

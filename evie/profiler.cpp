@@ -68,7 +68,7 @@ void profiler::print(long mlog_params)
             ttime_t time_av = div_int(i.time, i.count);
             f(print_t(), print_t{time_av});
         }
-        else
+        else if(i.type != counter)
         {
             i64 av = i.time.value * 100 / i.count;
             if(av % 100)
@@ -76,6 +76,8 @@ void profiler::print(long mlog_params)
             else
                 f(print_count(), av / 100);
         }
+        else
+            log << _str_holder(i.name) << ": count: " << i.count << endl;
     }
 }
 

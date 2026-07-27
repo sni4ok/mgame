@@ -250,7 +250,7 @@ public:
     {
         return {begin() - 1};
     }
-    pair<const_reverse_iterator, const_reverse_iterator> rstr() const
+    pair2<const_reverse_iterator> rstr() const
     {
         return {rbegin(), rend()};
     }

@@ -10,36 +10,43 @@
 #include "list.hpp"
 
 //with follower can work one writer and many readers without synchronization
-template<typename type, u32 block_size = 65536, u32 num_blocks = 16384,
+template<typename type, u64 block_size = 65536, u64 num_blocks = 16384,
     bool enable_run_once = true>
 class follower
 {
     typedef type* bulks_type[num_blocks];
 
     bulks_type bulks;
-    mutable u32 num_elems;
+    u64 __size;
     type* ptr;
 
 public:
     typedef type value_type;
 
-    follower() : num_elems(), ptr()
+    follower() : __size(), ptr()
     {
         if constexpr(enable_run_once)
             run_once();
     }
+    follower(std::initializer_list<type> r)
+        : follower()
+    {
+        for(const type& v: r)
+            push_back(v);
+    }
     follower(const follower&) = delete;
+    static constexpr pair2<u64>pos(u64 elems)
+    {
+        return {elems / block_size, elems % block_size};
+    }
     ~follower()
     {
-        u32 elems = atomic_load(num_elems);
-        u32 end_bulk = elems / block_size;
-        u32 end_element = elems % block_size;
+        auto [end_bulk, end_element] = pos(atomic_load(__size));
         if(end_element)
             ++end_bulk;
-        for(u32 i = 0; i != end_bulk; ++i)
+        for(u64 i = 0; i != end_bulk; ++i)
             delete[] bulks[i];
-        if(ptr)
-            delete[] ptr;
+        delete[] ptr;
     }
     bool run_once() requires(enable_run_once)
     {
@@ -49,7 +56,7 @@ public:
             p = atomic_exchange(&ptr, p);
             if(p)
             {
-                MPROFILE("follower::run_once() race")
+                ASSERT(false)
                 delete[] p;
             }
             return true;
@@ -58,9 +65,7 @@ public:
     }
     void push_back(type&& value)
     {
-        u32 elems = atomic_load(num_elems);
-        u32 end_bulk = elems / block_size;
-        u32 end_element = elems % block_size;
+        auto [end_bulk, end_element] = pos(atomic_load(__size));
 
         if(!end_element)
         {
@@ -81,7 +86,7 @@ public:
         }
 
         (bulks[end_bulk])[end_element] = move(value);
-        atomic_add(num_elems, 1u);
+        atomic_add(__size, u64(1));
     }
     void push_back(const type& value)
     {
@@ -90,17 +95,16 @@ public:
     class const_iterator
     {
         const bulks_type* bulks;
-        u32 element;
+        u64 element;
 
         friend class follower;
 
         const type& dereference() const
         {
-            u32 end_bulk = element / block_size;
-            u32 end_element = element % block_size;
+            auto [end_bulk, end_element] = pos(element);
             return ((*bulks)[end_bulk])[end_element];
         }
-        const_iterator(const bulks_type& bulks, u32 element)
+        const_iterator(const bulks_type& bulks, u64 element)
             : bulks(&bulks), element(element)
         {
         }
@@ -123,29 +127,29 @@ public:
             --element;
             return *this;
         }
-        const_iterator operator-(i32 diff) const
+        const_iterator operator-(i64 diff) const
         {
             const_iterator ret(*bulks, element);
             ret -= diff;
             return ret;
         }
-        const_iterator operator+(i32 diff) const
+        const_iterator operator+(i64 diff) const
         {
             const_iterator ret(*bulks, element);
             ret += diff;
             return ret;
         }
-        const_iterator& operator-=(i32 diff)
+        const_iterator& operator-=(i64 diff)
         {
             element -= diff;
             return *this;
         }
-        const_iterator& operator+=(i32 diff)
+        const_iterator& operator+=(i64 diff)
         {
             element += diff;
             return *this;
         }
-        i32 operator-(const const_iterator& r) const
+        i64 operator-(const const_iterator& r) const
         {
             return element - r.element;
         }
@@ -165,15 +169,19 @@ public:
     }
     const_iterator end() const
     {
-        return const_iterator(bulks, atomic_load(num_elems));
+        return const_iterator(bulks, atomic_load(__size));
     }
-    const type& operator[](u32 idx) const
+    const type& operator[](u64 idx) const
     {
         return *(begin() + idx);
     }
-    u32 size() const
+    u64 size() const
     {
-        return atomic_load(num_elems);
+        return atomic_load(__size);
+    }
+    pair<const type* const*, u64> data() const
+    {
+        return {bulks, block_size};
     }
 };
 

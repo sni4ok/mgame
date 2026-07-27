@@ -355,7 +355,7 @@ iterator max_element(iterator from, iterator to, compare cmp = compare())
 }
 
 template<typename iterator, typename compare = less<remove_pointer_t<iterator> > >
-pair<iterator, iterator> minmax_element(iterator from, iterator to, compare cmp = compare())
+pair2<iterator> minmax_element(iterator from, iterator to, compare cmp = compare())
 {
     return {min_element(from, to, cmp), max_element(from, to, cmp)};
 }
