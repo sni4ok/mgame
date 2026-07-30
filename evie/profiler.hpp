@@ -25,7 +25,9 @@
     }
 
 #define MPROFILE_USER(id, value) MPROFILE_TYPE(id, time, value)
-#define MPROFILE_COUNT(id, value) MPROFILE_TYPE(id, count, value)
+#define MPROFILE_INT(id, value) MPROFILE_TYPE(id, decimal0, value)
+#define MPROFILE_PRICE(id, value) MPROFILE_TYPE(id, decimal5, value)
+#define MPROFILE_COUNT(id, value) MPROFILE_TYPE(id, decimal8, value)
 #define MPROFILE_COUNTER(id) MPROFILE_TYPE(id, counter, {1})
 
 class profiler
@@ -51,7 +53,7 @@ class profiler
 public:
     enum type
     {
-        time, rdtsc, count, counter
+        time, rdtsc, decimal0, decimal5, decimal8, counter
     };
 
     u64 register_counter(const char* name, type t);

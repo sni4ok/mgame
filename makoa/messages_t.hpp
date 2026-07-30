@@ -5,6 +5,7 @@
 #pragma once
 
 #include "../evie/time.hpp"
+#include "../evie/zero.hpp"
 
 struct price_t
 {

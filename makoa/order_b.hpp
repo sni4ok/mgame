@@ -113,7 +113,7 @@ void proceed_message_bba(const message_book& mb, auto& asks, auto& bids)
 void proceed_message_book(const message_book& mb, auto& orders, auto& asks, auto& bids)
 {
     MPROFILE("proceed_message_book")
-    MPROFILE_COUNT("order_book::level_id", {mb.level_id})
+    MPROFILE_INT("order_book::level_id", {mb.level_id})
 
     message_brief* m = orders.get(mb.level_id, mb.price);
     if(!m)

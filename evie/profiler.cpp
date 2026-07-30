@@ -57,25 +57,29 @@ void profiler::print(long mlog_params)
         auto f = [&]<typename type>(type, auto av)
         {
             log << _str_holder(i.name) << ": avg: " << av
-                << ", min: " << type{i.time_min} << ", max: "
-                <<  type{i.time_max}
-                << ", all: " << type{i.time} << ", count: "
+                << ", min: " << type{i.time_min.value} << ", max: "
+                <<  type{i.time_max.value}
+                << ", all: " << type{i.time.value} << ", count: "
                 << i.count << endl;
         };
 
-        if(i.type == time)
-        {
-            ttime_t time_av = div_int(i.time, i.count);
-            f(print_t(), print_t{time_av});
-        }
-        else if(i.type != counter)
+        if(i.type == decimal0 || i.type == rdtsc)
         {
             i64 av = i.time.value * 100 / i.count;
             if(av % 100)
                 f(print_count(), p2{av});
             else
                 f(print_count(), av / 100);
+            continue;
         }
+
+        ttime_t time_av = div_int(i.time, i.count);
+        if(i.type == time)
+            f(print_t(), print_t{time_av});
+        else if(i.type == decimal5)
+            f(__decimal<-5>(), __decimal<-5>{time_av.value});
+        else if(i.type == decimal8)
+            f(__decimal<-8>(), __decimal<-8>{time_av.value});
         else
             log << _str_holder(i.name) << ": count: " << i.count << endl;
     }

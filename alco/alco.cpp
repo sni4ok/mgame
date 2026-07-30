@@ -105,7 +105,7 @@ void emessages::send_messages()
     if(m_s)
     {
         e.proceed(ms, m_s);
-        MPROFILE_COUNT("emessages::m_s", {m_s})
+        MPROFILE_INT("emessages::m_s", {m_s})
         m_s = 0;
     }
 }
