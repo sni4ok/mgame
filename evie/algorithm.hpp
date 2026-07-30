@@ -320,7 +320,7 @@ void copy_back(iterator from, iterator to, cont& c)
 }
 
 template<bool min, typename iterator, typename compare>
-iterator min_element_impl(iterator from, iterator to, compare cmp)
+iterator __min_element(iterator from, iterator to, compare cmp)
 {
     if(from == to)
         return from;
@@ -345,13 +345,13 @@ iterator min_element_impl(iterator from, iterator to, compare cmp)
 template<typename iterator, typename compare = less<remove_pointer_t<iterator> > >
 iterator min_element(iterator from, iterator to, compare cmp = compare())
 {
-    return min_element_impl<true>(from, to, cmp);
+    return __min_element<true>(from, to, cmp);
 }
 
 template<typename iterator, typename compare = less<remove_pointer_t<iterator> > >
 iterator max_element(iterator from, iterator to, compare cmp = compare())
 {
-    return min_element_impl<false>(from, to, cmp);
+    return __min_element<false>(from, to, cmp);
 }
 
 template<typename iterator, typename compare = less<remove_pointer_t<iterator> > >

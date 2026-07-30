@@ -99,7 +99,7 @@ void test_io(type c)
     unused(v);
 }
 
-void test_impl(str_holder a1, str_holder a2)
+inline void __test(str_holder a1, str_holder a2)
 {
     count_t v1 = lexical_cast<count_t>(a1);
     count_t v2 = lexical_cast<count_t>(a2);
@@ -111,15 +111,15 @@ void test_impl(str_holder a1, str_holder a2)
 
 void amount_test()
 {
-    test_impl("-0.5E-50", "0");
-    test_impl("5.6", "0.56E1");
-    test_impl("0.056", "0.56E-1");
-    test_impl("0.56", "5.6E-1");
-    test_impl("-0.056", "-0.56E-1");
-    test_impl("-5.6", "-0.56E1");
-    test_impl("-0.56", "-5.6E-1");
-    test_impl("560", "56E1");
-    test_impl("5e-7", "0.5E-6");
+    __test("-0.5E-50", "0");
+    __test("5.6", "0.56E1");
+    __test("0.056", "0.56E-1");
+    __test("0.56", "5.6E-1");
+    __test("-0.056", "-0.56E-1");
+    __test("-5.6", "-0.56E1");
+    __test("-0.56", "-5.6E-1");
+    __test("560", "56E1");
+    __test("5e-7", "0.5E-6");
 
     str_holder v = "9.79380846343861E-4";
     count_t c = lexical_cast<count_t>(v);

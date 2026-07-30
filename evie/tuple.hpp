@@ -327,20 +327,20 @@ struct print_tuple_t
 };
 
 template<size_t sz, typename stream, char sep, typename func, typename tuple>
-void print_tuple_impl(stream& s, const print_tuple_t<sep, func, tuple>& p)
+void __print_tuple(stream& s, const print_tuple_t<sep, func, tuple>& p)
 {
     if constexpr(sz)
         s << sep;
     p.f(s, get<sz>(p.t));
     if constexpr(tuple_size_v<tuple> - sz - 1)
-        print_tuple_impl<sz + 1>(s, p);
+        __print_tuple<sz + 1>(s, p);
 }
 
 template<typename stream, char sep, typename func, typename tuple>
 stream& operator<<(stream& s, const print_tuple_t<sep, func, tuple>& p)
 {
     if constexpr(tuple_size_v<tuple>)
-        print_tuple_impl<0>(s, p);
+        __print_tuple<0>(s, p);
     return s;
 }
 

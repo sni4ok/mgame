@@ -114,14 +114,14 @@ struct atoi_size<bool>
 template<typename type>
 static const u32 atoi_size_v = atoi_size<type>::value;
 
-i64 read_decimal_impl(char_cit it, char_cit ie, int exponent);
+i64 read_decimal(char_cit it, char_cit ie, int exponent);
 
 template<typename decimal>
 inline decimal lexical_cast(char_cit it, char_cit ie)
     requires(is_decimal<decimal>)
 {
     decimal ret;
-    ret.value = read_decimal_impl(it, ie, decimal::exponent);
+    ret.value = read_decimal(it, ie, decimal::exponent);
     return ret;
 }
 

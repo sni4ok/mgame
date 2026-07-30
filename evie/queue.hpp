@@ -32,7 +32,7 @@ public:
     {
         return data.back();
     }
-    void __pop_front_impl()
+    void __pop_front()
     {
         if(from == data.size())
         {
@@ -52,13 +52,13 @@ public:
     {
         ASSERT(from + count <= data.size())
         from += count;
-        __pop_front_impl();
+        __pop_front();
     }
     void pop_front()
     {
         ASSERT(from < data.size())
         ++from;
-        __pop_front_impl();
+        __pop_front();
     }
     void pop_back()
     {

@@ -61,13 +61,13 @@ struct crc32
     u32 checksum() const;
 };
 
-struct read_time_impl
+struct read_time
 {
     char cur_date[10] = {};
     u64 cur_date_time;
 
     template<u32 frac_size>
-    ttime_t read_time(char_cit& it);
+    ttime_t parse_time(char_cit& it);
 };
 
 template<typename stream, typename decimal>
@@ -119,14 +119,14 @@ struct counting_iterator
 };
 
 template<char s, bool no_end_s, typename iterator, typename func>
-struct print_impl
+struct __print
 {
     iterator from, to;
     func f;
 };
 
 template<typename stream, char sep, bool no_end_sep, typename iterator, typename func>
-stream& operator<<(stream& s, const print_impl<sep, no_end_sep, iterator, func>& p)
+stream& operator<<(stream& s, const __print<sep, no_end_sep, iterator, func>& p)
 {
     for(iterator it = p.from; it != p.to; ++it)
     {
@@ -145,7 +145,7 @@ stream& operator<<(stream& s, const print_impl<sep, no_end_sep, iterator, func>&
 
 template<char sep = ',', bool no_end_sep = true, typename iterator,
     typename func = print_default>
-print_impl<sep, no_end_sep, iterator, func>
+__print<sep, no_end_sep, iterator, func>
 print(iterator from, iterator to, func f = func())
 {
     return {from, to, f};

@@ -78,7 +78,7 @@ struct xml_element
             skip_blanks(i, e);
         }
     }
-    xml_element first_child_impl(str_holder data, str_holder name, bool optional) const
+    xml_element __first_child(str_holder data, str_holder name, bool optional) const
     {
         auto [i, e] = be(data);
 
@@ -114,7 +114,7 @@ struct xml_element
     }
     xml_element first_child(str_holder name, bool optional = false) const
     {
-        return first_child_impl(data, name, optional);
+        return __first_child(data, name, optional);
     }
     xml_element next_sibling(const xml_element& root, str_holder name, bool optional = false) const
     {
@@ -124,7 +124,7 @@ struct xml_element
             ++i;
         if(i != e)
             ++i;
-        return first_child_impl({i, e}, name, optional);
+        return __first_child({i, e}, name, optional);
     }
     template<typename func>
     void for_each(str_holder name, func fun) const

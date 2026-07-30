@@ -10,7 +10,7 @@
 namespace bitmex
 {
 
-struct lws_i : sec_id_by_name<lws_impl>, read_time_impl
+struct lws_i : sec_id_by_name<lws_impl>, read_time
 {
     config& cfg;
     str_holder orders_table, trades_table;
@@ -114,7 +114,7 @@ struct lws_i : sec_id_by_name<lws_impl>, read_time_impl
                         }
                         skip_fixed(it, ",\"pool\":\"Aggregated\",\"timestamp\":\"");
                         {
-                            etime = read_time<3>(it);
+                            etime = parse_time<3>(it);
                             skip_fixed(it, "Z\"");
                         }
                         it = find(ne, ie, '}');
@@ -141,7 +141,7 @@ struct lws_i : sec_id_by_name<lws_impl>, read_time_impl
                             }
                             else if(skip_if_fixed(it, "timestamp\":\""))
                             {
-                                etime = read_time<3>(it);
+                                etime = parse_time<3>(it);
                                 skip_fixed(it, "Z\"");
                             }
                             else
@@ -176,7 +176,7 @@ struct lws_i : sec_id_by_name<lws_impl>, read_time_impl
                 for(;;)
                 {
                     skip_fixed(it, "{\"timestamp\":\"");
-                    etime = read_time<3>(it);
+                    etime = parse_time<3>(it);
                     skip_fixed(it, "Z\",\"symbol\":\"");
                     ne = find(it, ie, '\"');
                     u32 security_id = get_security_id(it, ne, time, cfg);

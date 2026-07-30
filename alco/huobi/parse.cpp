@@ -64,7 +64,7 @@ struct lws_i : sec_id_by_name<lws_impl>
        
         send_messages();
     }
-    void parse_orders_impl(impl& i, ttime_t etime, ttime_t time, char_cit& it,
+    void __parse_orders(impl& i, ttime_t etime, ttime_t time, char_cit& it,
         char_cit ie, bool a)
     {
         if(*it != ']')
@@ -93,7 +93,7 @@ struct lws_i : sec_id_by_name<lws_impl>
         else
             ++it;
     }
-    void parse_orders_impl(impl& i, ttime_t etime, ttime_t time, char_cit& it, char_cit ie)
+    void __parse_orders(impl& i, ttime_t etime, ttime_t time, char_cit& it, char_cit ie)
     {
         search_and_skip_fixed(it, ie, "prevSeqNum\":");
         search_and_skip_fixed(it, ie, ",\"");
@@ -102,29 +102,29 @@ struct lws_i : sec_id_by_name<lws_impl>
         static const char asks[8] = "asks\":[";
         if(skip_if_fixed(it, asks))
         {
-            parse_orders_impl(i, etime, time, it, ie, true);
+            __parse_orders(i, etime, time, it, ie, true);
             have_asks = true;
         }
 
         search_and_skip_fixed(it, ie, "bids\":[");
-        parse_orders_impl(i, etime, time, it, ie, false);
+        __parse_orders(i, etime, time, it, ie, false);
 
         if(!have_asks)
         {
             search_and_skip_fixed(it, ie, asks);
-            parse_orders_impl(i, etime, time, it, ie, true);
+            __parse_orders(i, etime, time, it, ie, true);
         }
     }
     void parse_orders(impl& i, ttime_t etime, ttime_t time, char_cit& it, char_cit ie)
     {
-        parse_orders_impl(i, etime, time, it, ie);
+        __parse_orders(i, etime, time, it, ie);
         skip_fixed(it, end);
         send_messages();
     }
     void parse_snapshot(impl& i, ttime_t etime, ttime_t time, char_cit& it, char_cit ie)
     {
         add_clean(i.security_id, etime, time);
-        parse_orders_impl(i, etime, time, it, ie);
+        __parse_orders(i, etime, time, it, ie);
         it = find(it, ie, '}');
         skip_fixed(it, end);
         send_messages();

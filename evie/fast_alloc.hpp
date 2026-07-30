@@ -249,7 +249,7 @@ struct cas_forward : emplace_decl<type, cas_forward<type, max_size> >
         static_assert(sizeof(node) == 8 + sizeof(type) +
             ((sizeof(type) % 8) ? (8 - sizeof(type) % 8) : 0));
         for(u32 i = 1; i != max_size + 1; ++i)
-            free_impl(to_type(nodes + i));
+            __free(to_type(nodes + i));
     }
     cas_forward(str_holder) : cas_forward()
     {
@@ -271,7 +271,7 @@ struct cas_forward : emplace_decl<type, cas_forward<type, max_size> >
         ASSERT(n > nodes && n < nodes + max_size + 1)
         return n;
     }
-    void free_impl(type* p)
+    void __free(type* p)
     {
         node* n = to_node(p);
         for(;;)
@@ -288,7 +288,7 @@ struct cas_forward : emplace_decl<type, cas_forward<type, max_size> >
     void free(type* p)
     {
         p->~type();
-        free_impl(p);
+        __free(p);
     }
     void push_front(type* p)
     {
@@ -606,7 +606,7 @@ struct fast_alloc
     nodes_type nodes;
     u32 size;
 
-    type* alloc_impl()
+    type* __alloc()
     {
         node* n = fast_alloc_alloc<node>();
         if constexpr(use_tss)
@@ -619,7 +619,7 @@ struct fast_alloc
         {
             for(u32 i = 0; i != pre_alloc; ++i)
             {
-                type* p = alloc_impl();
+                type* p = __alloc();
                 new(p)type();
                 nodes.push(p);
             }
@@ -638,7 +638,7 @@ struct fast_alloc
         else
         {
             count_slow();
-            p = alloc_impl();
+            p = __alloc();
             new (p)type;
         }
         return p;
@@ -655,7 +655,7 @@ struct fast_alloc
         else
         {
             count_slow();
-            p = alloc_impl();
+            p = __alloc();
         }
         return p;
     }
@@ -706,7 +706,7 @@ struct fast_alloc
         while(atomic_load(size) < pre_alloc)
         {
             MPROFILE("fast_alloc::run_once() push")
-            nodes.push(alloc_impl());
+            nodes.push(__alloc());
             atomic_add(size, 1u);
             ++ret;
         }

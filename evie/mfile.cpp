@@ -61,7 +61,7 @@ mfile::~mfile()
         ::close(hfile);
 }
 
-inline bool read_file_impl(int hfile, bool trunc, mvector<char>& buf, char_cit fname, bool can_empty)
+inline bool __read_file(int hfile, bool trunc, mvector<char>& buf, char_cit fname, bool can_empty)
 {
     bool ret = false;
     u64 buf_size = buf.size();
@@ -86,7 +86,7 @@ inline bool read_file_impl(int hfile, bool trunc, mvector<char>& buf, char_cit f
 bool read_file(mvector<char>& buf, char_cit fname, bool can_empty)
 {
     int hfile = ::open(fname, O_RDONLY);
-    return read_file_impl(hfile, false, buf, fname, can_empty);
+    return __read_file(hfile, false, buf, fname, can_empty);
 }
 
 bool read_file_and_truncate(mvector<char>& buf, char_cit fname, bool can_empty)
@@ -94,7 +94,7 @@ bool read_file_and_truncate(mvector<char>& buf, char_cit fname, bool can_empty)
     int hfile = ::open(fname, O_RDWR);
     if(flock(hfile, LOCK_EX))
         throw_system_failure(es() % "lock file " % _str_holder(fname) % " error");
-    return read_file_impl(hfile, true, buf, fname, can_empty);
+    return __read_file(hfile, true, buf, fname, can_empty);
 }
 
 mvector<char> read_file(char_cit fname, bool can_empty)

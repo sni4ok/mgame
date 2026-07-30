@@ -77,7 +77,7 @@ class simple_log
 
     static const u32 log_no_cout_size = 10;
 
-    void write_impl(char_cit str, u32 size, u32 params,
+    void __write(char_cit str, u32 size, u32 params,
         u32 all_sz, bool& first)
     {
         if(str)
@@ -143,7 +143,7 @@ class simple_log
                         if(data->params & mlog::error)
                             str << "ERROR ";
                         str << data->time << ": ";
-                        write_impl(str.begin(), str.size(), data->params, all_sz, first);
+                        __write(str.begin(), str.size(), data->params, all_sz, first);
                     }
 
                     mlog::node* head = &data->head;
@@ -151,14 +151,14 @@ class simple_log
                     while(head)
                     {
                         mlog::node* next = head->next;
-                        write_impl(head->buf, head->size, data->params, all_sz, first);
+                        __write(head->buf, head->size, data->params, all_sz, first);
                         if(head != &data->head)
                             pool.free(head);
                         head = next;
                     }
 
                     if(!(data->params & mlog::only_cout))
-                        write_impl("\n", 1, data->params, all_sz, first);
+                        __write("\n", 1, data->params, all_sz, first);
 
                     nodes.free(data);
                     ++writed_sz;
@@ -185,7 +185,7 @@ class simple_log
         }
         catch(exception& e)
         {
-            cout_write(es() % "simple_log::write_thread error: "
+            cerr_write(es() % "simple_log::write_thread error: "
                 % _str_holder(e.what()) % endl);
         }
     }

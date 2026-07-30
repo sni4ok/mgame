@@ -67,7 +67,7 @@ u32 crc32::checksum() const
 }
 
 template<u32 frac_size>
-ttime_t read_time_impl::read_time(char_cit& it)
+ttime_t read_time::parse_time(char_cit& it)
 {
     //2020-01-26T10:45:21 //frac_size 0
     //2020-01-26T10:45:21.418 //frac_size 3
@@ -76,7 +76,7 @@ ttime_t read_time_impl::read_time(char_cit& it)
     if(!equal(cur_date, cur_date + sizeof(cur_date), it)) [[unlikely]]
     {
         if(*(it + 4) != '-' || *(it + 7) != '-')
-            throw mexception(es() % "bad time: " % str_holder(it, 26));
+            throw mexception(es() % "read_time, bad time: " % str_holder(it, 26));
 
         struct tm t = tm();
         int y = atoi<int>(it, 4); 
@@ -91,12 +91,13 @@ ttime_t read_time_impl::read_time(char_cit& it)
 
     it += sizeof(cur_date);
     if(*it != 'T' || *(it + 3) != ':' || *(it + 6) != ':' || (frac_size ? *(it + 9) != '.' : false))
-        throw mexception(es() % "bad time: " % str_holder(it - 10, 20 + (frac_size ? 1 + frac_size : 0)));
+        throw mexception(es() % "read_time, bad time: " % str_holder(it - 10, 20 + (frac_size ? 1 + frac_size : 0)));
 
     u64 h = atoi<u64>(it + 1, 2);
     u64 m = atoi<u64>(it + 4, 2);
     u64 s = atoi<u64>(it + 7, 2);
     u64 ns = 0;
+
     if constexpr(frac_size)
     {
         u64 frac = atoi<u64>(it + 10, frac_size);
@@ -107,12 +108,12 @@ ttime_t read_time_impl::read_time(char_cit& it)
     return ttime_t{i64(cur_date_time + ns + (s + m * 60 + h * 3600) * frac<ttime_t>())};
 }
 
-template ttime_t read_time_impl::read_time<0>(char_cit&);
-template ttime_t read_time_impl::read_time<3>(char_cit&);
-template ttime_t read_time_impl::read_time<6>(char_cit&);
-template ttime_t read_time_impl::read_time<9>(char_cit&);
+template ttime_t read_time::parse_time<0>(char_cit&);
+template ttime_t read_time::parse_time<3>(char_cit&);
+template ttime_t read_time::parse_time<6>(char_cit&);
+template ttime_t read_time::parse_time<9>(char_cit&);
 
-inline time_parsed parse_time_impl(ttime_t time)
+inline time_parsed __parse_time(ttime_t time)
 {
     time_t ti = time.value / frac<ttime_t>();
     tm *t, r;
@@ -122,7 +123,7 @@ inline time_parsed parse_time_impl(ttime_t time)
 }
 
 const u32 cur_day_seconds = day_seconds(cur_mtime_seconds());
-const date cur_day_date = parse_time_impl(cur_mtime_seconds()).date;
+const date cur_day_date = __parse_time(cur_mtime_seconds()).date;
 
 inline mstring get_cur_day_str()
 {
@@ -160,7 +161,7 @@ time_parsed parse_time(ttime_t time)
         return ret;
     }
     else
-        return parse_time_impl(time);
+        return __parse_time(time);
 }
 
 ttime_t pack_time(time_parsed p)
@@ -212,7 +213,7 @@ inline u64 get_decimal_pow(u32 e)
         return __pow10[e];
 }
 
-i64 read_decimal_impl(char_cit it, char_cit ie, int exponent)
+i64 read_decimal(char_cit it, char_cit ie, int exponent)
 {
     bool minus = (*it == '-');
     if(minus)

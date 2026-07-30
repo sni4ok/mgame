@@ -292,7 +292,7 @@ public:
     {
         return buf[__size - 1];
     }
-    void __insert_impl(iterator& it)
+    void __insert(iterator& it)
     {
         if(__size == __capacity)
         {
@@ -307,14 +307,14 @@ public:
     }
     iterator insert(iterator it, type&& v)
     {
-        __insert_impl(it);
+        __insert(it);
         *it = ::move(v);
         ++__size;
         return it;
     }
     iterator insert(iterator it, const type& v)
     {
-        __insert_impl(it);
+        __insert(it);
         *it = v;
         ++__size;
         return it;
@@ -334,7 +334,7 @@ public:
         copy_backward(it, buf + size, it + (to - from));
         copy(from, to, it);
     }
-    void __push_back_impl()
+    void __push_back()
     {
         if(__size == __capacity)
             reserve(__capacity ? __capacity * 2 : 32);
@@ -343,20 +343,20 @@ public:
     }
     void push_back(type&& v)
     {
-        __push_back_impl();
+        __push_back();
         buf[__size] = ::move(v);
         ++__size;
     }
     void push_back(const type& v)
     {
-        __push_back_impl();
+        __push_back();
         buf[__size] = v;
         ++__size;
     }
     template<typename ... params>
     reference emplace_back(params&&... args)
     {
-        __push_back_impl();
+        __push_back();
         new(&buf[__size])type(args...);
         ++__size;
         return buf[__size - 1];

@@ -127,7 +127,7 @@ struct list_base : data_tss<node_type*, use_tss>
     {
         return (node*)p;
     }
-    node* get_data_impl(node* n)
+    node* __get_data(node* n)
     {
         if constexpr(use_tss)
             return n->ptr;
@@ -264,7 +264,7 @@ struct forward_list : list_base<type, use_mt, use_tss, delete_on_exit, node_type
     void push_front(type* p)
     {
         node* n = base::to_node(p);
-        node* ptr = this->get_data_impl(n);
+        node* ptr = this->__get_data(n);
 
         bool free_lock;
 
@@ -336,7 +336,7 @@ struct blist : list_base<type, use_mt, use_tss, delete_on_exit, node_type, true>
     void push_front(type* p)
     {
         node* n = base::to_node(p);
-        node* ptr = this->get_data_impl(n);
+        node* ptr = this->__get_data(n);
 
         n->prev = nullptr;
 
@@ -358,7 +358,7 @@ struct blist : list_base<type, use_mt, use_tss, delete_on_exit, node_type, true>
     void push_back(type* p)
     {
         node* n = base::to_node(p);
-        node* ptr = this->get_data_impl(n);
+        node* ptr = this->__get_data(n);
 
         n->next = nullptr;
 

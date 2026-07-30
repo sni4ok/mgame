@@ -28,7 +28,7 @@ namespace
             return ret;
         }
         template<typename key>
-        void advance_impl(typename std::map<key, u64>::iterator& it,
+        void __advance(typename std::map<key, u64>::iterator& it,
             typename std::map<key, u64>::iterator ie, u64 count)
         {
             while(it != ie)
@@ -169,11 +169,11 @@ namespace
                 {
                     auto it = i.trades.begin(), ie = i.trades.end();
                     ml << "\n  min_trade_count: " << it->first;
-                    advance_impl<count_t>(it, ie, trades / 10);
+                    __advance<count_t>(it, ie, trades / 10);
                     ml << " 10%_trades_count: " << it->first;
-                    advance_impl<count_t>(it, ie, 4 * trades / 10);
+                    __advance<count_t>(it, ie, 4 * trades / 10);
                     ml << " 50%_trades_count: " << it->first;
-                    advance_impl<count_t>(it, ie, 4 * trades / 10);
+                    __advance<count_t>(it, ie, 4 * trades / 10);
                     ml << " 90%_trades_count: " << it->first
                        << " max_trade_count: " << i.trades.rbegin()->first;
                 }
@@ -183,15 +183,15 @@ namespace
                 {
                     auto it = i.spreads.begin(), ie = i.spreads.end();
                     ml << " min_spread: " << it->first;
-                    advance_impl<price_t>(it, ie, spreads / 100);
+                    __advance<price_t>(it, ie, spreads / 100);
                     ml << " 1%_spreads: " << it->first;
-                    advance_impl<price_t>(it, ie, 9 * spreads / 100);
+                    __advance<price_t>(it, ie, 9 * spreads / 100);
                     ml << " 10%_spreads: " << it->first;
-                    advance_impl<price_t>(it, ie, 4 * spreads / 10);
+                    __advance<price_t>(it, ie, 4 * spreads / 10);
                     ml << " 50%_spreads: " << it->first;
-                    advance_impl<price_t>(it, ie, 4 * spreads / 10);
+                    __advance<price_t>(it, ie, 4 * spreads / 10);
                     ml << " 90%_spreads: " << it->first;
-                    advance_impl<price_t>(it, ie, 9 * spreads / 100);
+                    __advance<price_t>(it, ie, 9 * spreads / 100);
                     ml << " 99%_spreads: " << it->first
                        << " max_spread: " << i.spreads.rbegin()->first;
                 }

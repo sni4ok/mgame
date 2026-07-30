@@ -76,9 +76,9 @@ struct zlib_impl : conditional_t<z_alloc, zlib_alloc, zlib_alloc_base>
             throw str_exception("inflateInit2 error");
         
         err = inflate(&strm, Z_FINISH);
-        if(err == Z_STREAM_END) [[likely]] {
+        if(err == Z_STREAM_END) [[likely]]
             return str_holder(&dest[0], strm.total_out);
-        }
+
         throw mexception(es() % "zlib::inflate error for size: " % size);
     }
 };

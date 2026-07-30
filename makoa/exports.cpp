@@ -205,7 +205,7 @@ void chain_proceed(void* ec, const message* m, u32 count)
 {
     ((exports_chain*)ec)->proceed(m, count);
 }
-exporter create_impl(const mstring& m)
+exporter create_exporter(const mstring& m)
 {
     auto ib = m.begin(), ie = m.end(), it = find(ib, ie, ' ');
     mstring lib, params;
@@ -437,7 +437,7 @@ exporter::exporter(const mstring& params)
         throw str_exception("create_exporter() with empty params");
 
     if(exports.size() == 1)
-        (*this) = create_impl(exports[0]);
+        (*this) = create_exporter(exports[0]);
     else
     {
         unique_ptr<exports_chain> ec(new exports_chain);
@@ -446,7 +446,7 @@ exporter::exporter(const mstring& params)
         this->he.proceed = &chain_proceed;
 
         for(auto&& v: exports)
-            ec->add(create_impl(v));
+            ec->add(create_exporter(v));
 
         ec.release();
     }

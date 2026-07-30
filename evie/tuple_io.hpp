@@ -20,13 +20,13 @@ mstring tuple_to_string(const tuple& v)
 }
 
 template<int>
-auto read_csv_impl(char_cit, char_cit, char)
+auto __read_csv(char_cit, char_cit, char)
 {
     return tuple<>();
 }
 
 template<int idx, typename type, typename ... types>
-auto read_csv_impl(char_cit& i, char_cit e, char sep)
+auto __read_csv(char_cit& i, char_cit e, char sep)
 {
     char_cit te, t;
     if((e - i) >= 2 && *i == '\"')
@@ -47,7 +47,7 @@ auto read_csv_impl(char_cit& i, char_cit e, char sep)
     if(i != e)
         ++i;
 
-    auto ret = tuple_cat(make_tuple(v), read_csv_impl<idx + 1, types...>(i, e, sep));
+    auto ret = tuple_cat(make_tuple(v), __read_csv<idx + 1, types...>(i, e, sep));
     if(i != e)
         throw_exception("read_csv not complete: ", {i, e});
     return ret;
@@ -62,12 +62,13 @@ void read_csv(func f, str_holder s, char sep = ',', bool skip_empty_lines = true
         char_cit t = find(i, e, endl);
         if(t == e)
             throw_exception("read_csv no endl found");
+
         if(*i == '#' || (skip_empty_lines && i == t))
         {
             i = t + 1;
             continue;
         }
-        auto v = read_csv_impl<0, types...>(i, t, sep);
+        auto v = __read_csv<0, types...>(i, t, sep);
         f(v);
         i = t + 1;
     }

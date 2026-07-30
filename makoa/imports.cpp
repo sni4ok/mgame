@@ -391,23 +391,23 @@ void import_udp_start(void* c, void* p)
 
 template<void* (*fcreate)(const char* params,
     volatile bool& can_run), void (*fdestroy)(void *v)>
-struct import_ifile_impl
+struct __import_ifile
 {
     void* ptr;
     volatile bool& can_run;
 
-    import_ifile_impl(volatile bool& can_run, const mstring& params) : can_run(can_run)
+    __import_ifile(volatile bool& can_run, const mstring& params) : can_run(can_run)
     {
         ptr = fcreate(params.c_str(), can_run);
     }
-    ~import_ifile_impl()
+    ~__import_ifile()
     {
         fdestroy(ptr);
     }
 };
 
-typedef import_ifile_impl<ifile_create, ifile_destroy> import_ifile;
-typedef import_ifile_impl<files_replay_create, files_replay_destroy> import_files_replay;
+typedef __import_ifile<ifile_create, ifile_destroy> import_ifile;
+typedef __import_ifile<files_replay_create, files_replay_destroy> import_files_replay;
 
 template<typename fimport, optional<u32> (*fread)(void *v, char* buf, u32 buf_size)>
 void import_ifile_start(void* c, void* p)

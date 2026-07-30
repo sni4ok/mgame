@@ -10,7 +10,7 @@
 namespace coinbase
 {
 
-struct lws_i : sec_id_by_name<lws_impl>, read_time_impl
+struct lws_i : sec_id_by_name<lws_impl>, read_time
 {
     config& cfg;
 
@@ -76,7 +76,7 @@ struct lws_i : sec_id_by_name<lws_impl>, read_time_impl
             }
 
             skip_fixed(it, "],\"time\":\"");
-            ttime_t etime = read_time<6>(it);
+            ttime_t etime = parse_time<6>(it);
             unused(etime);
             skip_fixed(it, "Z\"}");
             send_messages();
@@ -117,7 +117,7 @@ struct lws_i : sec_id_by_name<lws_impl>, read_time_impl
             skip_fixed(it, ",\"sequence\":");
             it = find(it, ie, ',') + 1;
             skip_fixed(it, "\"time\":\"");
-            ttime_t etime = read_time<6>(it);
+            ttime_t etime = parse_time<6>(it);
             skip_fixed(it, "Z\"}");
             if(it != ie) [[unlikely]]
                 err();

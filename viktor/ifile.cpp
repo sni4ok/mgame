@@ -30,7 +30,7 @@ static ttime_t parse_time(const mstring& time)
         return cur_ttime();
 
     char_cit it = time.c_str();
-    return read_time_impl().read_time<0>(it);
+    return read_time().parse_time<0>(it);
 }
 
 char_cit find_last(const mstring& fname, char c)
@@ -58,11 +58,11 @@ struct zip_file
     u32 zlib_file_sz(const mvector<char>& f, str_holder fn)
     {
         if(f.size() < 4)
-            throw mexception(es() % "zlib bad file " % fn);
+            throw_exception("zlib_file, bad file ", fn);
         u32 sz = 0;
         memcpy(&sz, f.end() - 4, 4);
         if((f.size() < sz / 20) || (f.size() > 1024 && f.size() > sz / 2))
-            throw mexception(es() % "zlib probably bad file " % fn);
+            throw_exception("zlib_file, probably bad file ", fn);
         return sz;
     }
     void open(char_cit fname)
@@ -135,7 +135,7 @@ struct zip_file
         {
             ssize_t r = ::read(f.hfile, ptr, size);
             if(r < 0)
-                throw_system_failure(es() % "read() error, size: " % size);
+                throw_system_failure(es() % "zip_file, read error, size: " % size);
             return r;
         }
         return size;
@@ -354,7 +354,7 @@ struct ifile
         return st.st_ino;
     }
 
-    ttime_t add_file_impl(const mstring& fname)
+    ttime_t __add_file(const mstring& fname)
     {
         bool last_file = fname == main_file.name;
 
@@ -369,7 +369,7 @@ struct ifile
         cur_file.read((char*)&mt, message_size);
         nt.tf = mt.t.time;
         if(!nt.tf)
-            throw mexception(es() % "time_from error for " % fname);
+            throw_exception("time_from error for ", fname.str());
 
         nt.from = 0;
         nt.off = 0;
@@ -379,7 +379,7 @@ struct ifile
         nt.tt = mt.t.time;
         mlog() << fname << " tf: " << nt.tf.value << ", tt: " << nt.tt.value;
         if(!nt.tt || nt.tt < nt.tf)
-            throw mexception(es() % "time_to error for " % fname);
+            throw_exception("time_to error for ", fname.str());
 
         if(main_file.crossed(nt) || (!history && last_file))
         {
@@ -433,7 +433,7 @@ struct ifile
 
             cur_file.seekg(nt.off);
 
-            mlog() << "ifile::add_file_impl() " << fname << ", last: " << last_file
+            mlog() << "ifile::add_file, " << fname << ", last: " << last_file
                 << ", from: " << nt.from << ", off: " << nt.off << ", sz: " << nt.sz;
 
             return nt.tt;
@@ -445,7 +445,7 @@ struct ifile
     {
         try
         {
-            return add_file_impl(fname);
+            return __add_file(fname);
         }
         catch(exception& e)
         {
@@ -588,7 +588,7 @@ struct ifile
     u32 read(char_it buf, u32 buf_size)
     {
         if(buf_size % message_size) [[unlikely]]
-            throw mexception(es() % "ifile::read(): inapropriate size: " % buf_size);
+            throw mexception(es() % "ifile::read, inapropriate size: " % buf_size);
         else
         {
             if(!cb.book.empty())
@@ -749,7 +749,7 @@ struct ifiles_replay
                 sleep_break(can_run, seconds(10));
                 start_time = cur_ttime();
                 files_time = mb->t.time;
-                mlog() << "ifile_replay() reinit, start_time: "
+                mlog() << "ifile_replay, reinit, start_time: "
                     << start_time << ", files_time: " << files_time;
             }
             goto rep;
@@ -764,7 +764,8 @@ extern "C"
     {
         mvector<str_holder> p = split(_str_holder(params), ' ');
         if(p.empty() || p.size() > 4)
-            throw str_exception("files_replay_create() speed file_name[ time_from[ time_to]]");
+            throw str_exception("files_replay_create, speed file_name[ time_from[ time_to]]");
+
         double speed = lexical_cast<double>(p[0]);
         mvector<str_holder> files = split(p[1], ',');
         ttime_t tf = p.size() > 2 ? parse_time(p[2]) : limits<ttime_t>::min;
@@ -786,7 +787,7 @@ extern "C"
     {
         mvector<str_holder> p = split(_str_holder(params), ' ');
         if(p.empty() || p.size() > 5)
-            throw str_exception("ifile_create() [history ]file_name[ time_from[ time_to]]");
+            throw str_exception("ifile_create, [history ]file_name[ time_from[ time_to]]");
 
         bool history = (p[0] == "history");
         if(history)
