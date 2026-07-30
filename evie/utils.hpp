@@ -84,7 +84,9 @@ stream& operator<<(stream& s, decimal d)
         float_ = -float_;
     }
 
-    s << int_ << "." << uint_fixed<-decimal::exponent>(float_);
+    s << int_;
+    if constexpr(decimal::exponent)
+        s << "." << uint_fixed<-decimal::exponent>(float_);
     return s;
 }
 

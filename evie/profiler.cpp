@@ -16,17 +16,6 @@ profiler::info::info() : time(), time_max(),
 {
 }
 
-struct print_count
-{
-    ttime_t value;
-};
-
-mlog& operator<<(mlog& m, print_count t)
-{
-    m << t.value.value;
-    return m;
-}
-
 void profiler::print(long mlog_params)
 {
     u64 ncounters = atomic_load(cur_counters);
@@ -67,9 +56,9 @@ void profiler::print(long mlog_params)
         {
             i64 av = i.time.value * 100 / i.count;
             if(av % 100)
-                f(print_count(), p2{av});
+                f(__decimal<0>(), p2{av});
             else
-                f(print_count(), av / 100);
+                f(__decimal<0>(), av / 100);
             continue;
         }
 
