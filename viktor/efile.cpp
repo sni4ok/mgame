@@ -31,17 +31,18 @@ struct efile
     mstring fname;
     int hfile;
 
-    efile(const mstring& params)
+    efile(str_holder params)
     {
-        mvector<str_holder> p = split(params.str(), ' ');
+        mvector<str_holder> p = split(params, ' ');
         if(p.size() != 3)
-            throw mexception(es() %
-"efile() \"file (bin,csv) (truncate,append,rename_new) file_name\", params: " % params);
+            throw_exception(
+                "efile, \"file (bin,csv) (truncate,append,rename_new) file_name\", params: "
+                    , params);
 
         if(p[0] == "bin")
             bin = true;
         else if(p[0] != "csv")
-            throw mexception(es() % "efile() bad file_type: " % params);
+            throw_exception("efile, bad file type: ", params);
 
         fname = move(p[2]);
         int fp = O_WRONLY | O_CREAT | O_APPEND;
@@ -58,7 +59,7 @@ struct efile
             {
                 struct stat st;
                 if(fstat(hfile, &st))
-                    throw_system_failure("fstat() error");
+                    throw_system_failure("efile, fstat error");
                 fsz = st.st_size;
                 close(hfile);
             }
@@ -67,39 +68,38 @@ struct efile
                 mstring backup = fname + "_" + to_string(to_seconds(cur_ttime_seconds()));
                 int r = rename(fname.c_str(), backup.c_str());
                 if(r)
-                    mlog(mlog::critical) << "rename file from " << fname << ", to " << backup
+                    mlog(mlog::critical) << "efile, rename file from " << fname << ", to " << backup
                         << ", error: " << r << ", "
                         << _str_holder(errno ? strerror(errno) : "");
                 else
-                    mlog(mlog::critical) << "file renamed from " << fname << ", to " << backup;
+                    mlog(mlog::critical) << "efile, file renamed from " << fname << ", to " << backup;
 
                 if(fsz % message_size)
-                {
-                    mlog(mlog::critical) << "file " << backup << " bad size: " << fsz << ", gzip skipped";
-                }
+                    mlog(mlog::critical) << "efile, file " << backup
+                        << " bad size: " << fsz << ", gzip skipped";
                 else
                 {
                     mstring gzip = "gzip " + backup;
                     r = system(gzip.c_str());
                     mlog(mlog::critical) << gzip
-                        << (r ? _str_holder(" fail") : _str_holder(" success"));
+                        << (r ? str_holder(" fail") : str_holder(" success"));
                 }
             }
             if(fsz || !hfile)
                 fp |= O_EXCL;
         }
         else
-            throw mexception(es() % "efile() bad open_mode: " % params);
+            throw_exception("efile, bad open_mode: ", params);
 
         hfile = ::open(fname.c_str(), fp, S_IWRITE | S_IREAD | S_IRGRP | S_IWGRP);
         if(hfile < 0)
-            throw_system_failure(es() % "open file " % fname % " error");
+            throw_system_failure(es() % "efile, open file " % fname % " error");
     }
     void write(char_cit buf, u32 count)
     {
-        MPROFILE("efaile::write")
+        MPROFILE("efile, write")
         if(::write(hfile, buf, count) != ssize_t(count))
-            throw_system_failure(es() % "efile " % fname % " writing error");
+            throw_system_failure(es() % "efile, " % fname % " writing error");
     }
     void flush()
     {

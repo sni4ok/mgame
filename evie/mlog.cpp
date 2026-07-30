@@ -340,6 +340,18 @@ void mlog::set_no_cout()
     simple_log::instance().no_cout = true;
 }
 
+u32& mlog::params()
+{
+    return buf->params;
+}
+
+mlog& operator<<(mlog& s, const exception& e)
+{
+    s.params() |= mlog::critical;
+    s << "exception: " << _str_holder(e.what());
+    return s;
+}
+
 void free_simple_log(simple_log* ptr)
 {
     delete ptr;

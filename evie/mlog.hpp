@@ -64,6 +64,7 @@ public:
     ~mlog();
     void write(char_cit v, u32 s);
     static void set_no_cout();
+    u32& params();
 
     template<typename type>
     void write_numeric(type v)

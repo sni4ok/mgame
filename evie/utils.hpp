@@ -126,15 +126,15 @@ struct counting_iterator
     }
 };
 
-template<char s, bool no_end_s, typename iterator, typename func>
+template<char, u32, bool, typename iterator, typename func>
 struct __print
 {
     iterator from, to;
     func f;
 };
 
-template<typename stream, char sep, bool no_end_sep, typename iterator, typename func>
-stream& operator<<(stream& s, const __print<sep, no_end_sep, iterator, func>& p)
+template<typename stream, char sep, u32 tab, bool no_end_sep, typename iterator, typename func>
+stream& operator<<(stream& s, const __print<sep, tab, no_end_sep, iterator, func>& p)
 {
     for(iterator it = p.from; it != p.to; ++it)
     {
@@ -144,6 +144,12 @@ stream& operator<<(stream& s, const __print<sep, no_end_sep, iterator, func>& p)
                 s << sep;
         }
 
+        if constexpr(tab)
+        {
+            static_assert(tab <= 10);
+            s.write("          ", tab);
+        }
+
         p.f(s, *it);
         if constexpr(!no_end_sep && sep)
             s << sep;
@@ -151,24 +157,24 @@ stream& operator<<(stream& s, const __print<sep, no_end_sep, iterator, func>& p)
     return s;
 }
 
-template<char sep = ',', bool no_end_sep = true, typename iterator,
-    typename func = print_default>
-__print<sep, no_end_sep, iterator, func>
+template<char sep = ',', u32 tab = 0, bool no_end_sep = true,
+    typename iterator, typename func = print_default>
+__print<sep, tab, no_end_sep, iterator, func>
 print(iterator from, iterator to, func f = func())
 {
     return {from, to, f};
 }
 
-template<char sep = ',', typename cont, typename func = print_default>
+template<char sep = ',', u32 tab = 0, typename cont, typename func = print_default>
 auto print(const cont& c, func f = func())
 {
-    return print<sep>(::begin(c), ::end(c), f);
+    return print<sep, tab, true>(::begin(c), ::end(c), f);
 }
 
-template<char sep = '\n', typename cont, typename func = print_default>
+template<char sep = '\n', u32 tab = 0, typename cont, typename func = print_default>
 auto print_csv(const cont& c, func f = func())
 {
-    return print<sep, false>(::begin(c), ::end(c), f);
+    return print<sep, tab, false>(::begin(c), ::end(c), f);
 }
 
 extern const date cur_day_date;

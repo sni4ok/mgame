@@ -78,7 +78,7 @@ optional<u32> pipe_read(int hfile, char_it buf, u32 buf_size)
 {
     u32 read_bytes = ::read(hfile, buf, buf_size);
     if(!read_bytes) [[unlikely]]
-        throw_system_failure("read() from pipe error");
+        throw_system_failure("pipe_read, error");
     return {read_bytes};
 }
 
@@ -123,8 +123,8 @@ struct import_mmap_cp
     {
         params = split_s(p.str(), ' ');
         if(params.size() != 2)
-            throw mexception(es()
-                % "import_mmap_cp, required 2 params (fname,pooling_mode): " % p);
+            throw_exception(
+                "import_mmap_cp, required 2 params (fname,pooling_mode): ", p.str());
 
         pooling_mode = lexical_cast<bool>(params[1]);
     }
@@ -147,7 +147,7 @@ struct import_mmap_cp
             if((rc != 1 && rc != 0) || wc == 1)
             {
                 mmap_store(w, 0);
-                throw mexception(es() % "mmap inconsistence, wp: " % wc % ", rp: " % rc);
+                throw mexception(es() % "import_mmap, mmap inconsistence, wp: " % wc % ", rp: " % rc);
             }
 
             initialized = (wc == 2 && rc == 1);
@@ -158,7 +158,7 @@ struct import_mmap_cp
         pthread_cond_signal(&(s->condition));
 
         if(initialized)
-            mlog() << "receiving data from " << params[0] << " started";
+            mlog() << "import_mmap, receiving data from " << params[0] << " started";
 
         return ptr;
     }
@@ -182,7 +182,7 @@ void import_mmap_cp_start(void* imc, void* params)
             if(rc < 2)
             {
                 pthread_mutex_unlock(&(s->mutex));
-                throw mexception(es() % "mmap inconsistence 2, rp: " % rc);
+                throw mexception(es() % "import_mmap_cp_start, mmap inconsistence 2, rp: " % rc);
             }
 
             u8 count = mmap_load(w + rc);
@@ -216,12 +216,12 @@ void work_thread_reader(reader& r, volatile bool& can_run, i32 timeout/*in secon
     {
         int ret = poll(&pfd, 1, 50);
         if(ret < 0)
-            throw_system_failure("poll() error");
+            throw_system_failure("work_thread_reader, poll error");
 
         if(!ret)
         {
             if(time(NULL) > r.recv_time + timeout)
-                throw str_exception("feed timeout");
+                throw str_exception("work_thread_reader, feed timeout");
 
             continue;
         }
@@ -288,7 +288,7 @@ void import_tcp_thread(import_tcp_server* it, int socket, mstring client,
 
         if(it->count == max_connections)
             mlog(mlog::warning) << "import|tcp_server("
-                << it->params << ") max_connections exceed on client " << client;
+                << it->params << ") max_connections exceed on " << client;
 
         if(it->count > max_connections)
             throw str_exception("limit connections exceed");
@@ -310,7 +310,7 @@ void import_tcp_thread(import_tcp_server* it, int socket, mstring client,
     --(it->count);
 }
 
-void import_tcp_start(void* c, void* p)
+void import_tcp_server_start(void* c, void* p)
 {
     import_tcp_server& it = *((import_tcp_server*)(c));
 
@@ -366,8 +366,7 @@ struct import_udp
     {
         auto p = split(params.str(), ' ');
         if(p.size() != 2 && p.size() != 4)
-            throw mexception(es() % "import_udp, required 3 params (src_ip multiaddr port): "
-                % params);
+            throw_exception("import_udp, required params: host port [src_ip, ma]", params.str());
 
         host = p[0];
         port = lexical_cast<u16>(p[1]);
@@ -389,7 +388,7 @@ void import_udp_start(void* c, void* p)
     work_thread_reader(r, i.can_run, timeout);
 }
 
-template<void* (*fcreate)(const char* params,
+template<void* (*fcreate)(char_cit params,
     volatile bool& can_run), void (*fdestroy)(void *v)>
 struct __import_ifile
 {
@@ -439,7 +438,7 @@ void importer_destroy(void* ptr)
 struct importers
 {
     fmap<mstring, hole_importer> i;
-    ::mutex m;
+    ::mutex mutex;
     mvector<fcn_type> f;
 };
 
@@ -448,7 +447,7 @@ importers _importers;
 int register_importer(char_cit s, hole_importer hi)
 {
     mstring name(_str_holder(s));
-    mutex::scoped_lock lock(_importers.m);
+    mutex::scoped_lock lock(_importers.mutex);
     auto it = _importers.i.find(name);
     if(it != _importers.i.end())
         throw mexception(es() % "register_importer, double registration for " % name);
@@ -465,7 +464,7 @@ static const int _import_pipe = register_importer("pipe",
     {importer_init<import_pipe>, importer_destroy<import_pipe>, import_pipe_start, nullptr}
 );
 static const int _import_tcp_server = register_importer("tcp_server",
-    {importer_init<import_tcp_server>, importer_destroy<import_tcp_server>, import_tcp_start, nullptr}
+    {importer_init<import_tcp_server>, importer_destroy<import_tcp_server>, import_tcp_server_start, nullptr}
 );
 static const int _import_tcp_client = register_importer("tcp_client",
     {importer_init<import_tcp_client>, importer_destroy<import_tcp_client>, import_tcp_client_start, nullptr}
@@ -508,7 +507,7 @@ hole_importer load_importer(const mstring& lib)
 hole_importer create_importer(char_cit s)
 {
     mstring name(_str_holder(s));
-    mutex::scoped_lock lock(_importers.m);
+    mutex::scoped_lock lock(_importers.mutex);
     auto it = _importers.i.find(name);
     if(it != _importers.i.end())
         return it->second;

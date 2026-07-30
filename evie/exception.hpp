@@ -48,6 +48,10 @@ struct bad_alloc : str_exception
     }
 };
 
+struct mlog;
+
+mlog& operator<<(mlog& s, const exception& e);
+
 template<typename stream>
 stream& operator<<(stream& s, const exception& e)
 {

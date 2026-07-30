@@ -11,13 +11,10 @@
 struct config : stack_singleton<config>
 {
     mstring name;
-
-    mvector<mstring> imports;
-    mvector<mstring> exports;
+    mvector<mstring> imports, exports;
     u32 export_threads;
+    bool pooling, set_engine_time;
 
-    bool pooling;
-    bool set_engine_time;
     config(char_cit fname);
     void print();
 };

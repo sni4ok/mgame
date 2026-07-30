@@ -23,8 +23,8 @@ namespace pip
             push = get_config_param<str_holder>(cs, "push");
             import = get_config_param<str_holder>(cs, "import");
             pooling = get_config_param<bool>(cs, "pooling");
-
-            mlog() << "pip_config, import: " << import << ", push: " << push << ", pooling: " << pooling;
+            mlog() << "pip_config, import: " << import << ", push: "
+                << push << ", pooling: " << pooling;
         }
     };
 }
@@ -44,3 +44,4 @@ void pip::proceed_parser(volatile bool& can_run)
     server sv(can_run, true);
     sv.run({cfg.import});
 }
+

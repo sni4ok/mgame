@@ -9,8 +9,6 @@
 #include "../evie/fmap.hpp"
 #include "../evie/mlog.hpp"
 
-#include <unistd.h>
-
 extern bool pooling_mode;
 
 server::impl* server_impl = nullptr;
@@ -57,11 +55,11 @@ struct server::impl
                     else
                         usleep(1000 * 1000);
                 }
-                catch (exception& e)
+                catch(exception& e)
                 {
-                    mlog() << "import_thread " << str << " " << e;
+                    mlog() << "import_thread, " << str << " " << e;
                     for(int i = 0; can_run && i != 5; ++i)
-                        sleep(1);
+                        usleep(1000 * 1000);
                 }
             }
             hi.destroy(i);

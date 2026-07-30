@@ -496,7 +496,7 @@ struct local_import
         ctx.second.resize(sz);
 
         bool ret = import_proceed_data(ctx.second, ctx.first);
-        if(!ret)
+        if(!ret) [[unlikely]]
             throw str_exception("local_import, import_proceed_data !continue");
     }
     ~local_import()

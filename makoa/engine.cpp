@@ -114,7 +114,7 @@ struct actives
         ttime_t time; //last parser time for current security_id
         bool disconnected;
 
-        bool operator < (const type& r) const
+        bool operator<(const type& r) const
         {
             return security_id < r.security_id;
         }
@@ -344,8 +344,8 @@ public:
         if(i)
             ies.push(i);*/
     }
-    impl(volatile bool& can_run, bool set_engine_time) : can_run(can_run), set_engine_time(set_engine_time),
-        can_exit(false)
+    impl(volatile bool& can_run, bool set_engine_time) : can_run(can_run),
+        set_engine_time(set_engine_time), can_exit(false)
     {
     }
     str_holder alloc()
