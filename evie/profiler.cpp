@@ -11,7 +11,7 @@
 
 profiler* profiler_ptr;
 
-profiler::info::info() : time(), time_max(),
+profiler::info::info() : time(), time_max(limits<ttime_t>::min),
     time_min(limits<ttime_t>::max), count(), name()
 {
 }
@@ -52,19 +52,17 @@ void profiler::print(long mlog_params)
                 << i.count << endl;
         };
 
-        if(i.type == decimal0 || i.type == rdtsc)
+        ttime_t time_av = div_int(i.time, i.count);
+        if(i.type == time)
+            f(print_t(), print_t{time_av});
+        else if(i.type == rdtsc || i.type == decimal0)
         {
             i64 av = i.time.value * 100 / i.count;
             if(av % 100)
                 f(__decimal<0>(), p2{av});
             else
-                f(__decimal<0>(), av / 100);
-            continue;
+                f(__decimal<0>(), time_av);
         }
-
-        ttime_t time_av = div_int(i.time, i.count);
-        if(i.type == time)
-            f(print_t(), print_t{time_av});
         else if(i.type == decimal5)
             f(__decimal<-5>(), __decimal<-5>{time_av.value});
         else if(i.type == decimal8)

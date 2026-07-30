@@ -74,19 +74,25 @@ template<typename stream, typename decimal>
 stream& operator<<(stream& s, decimal d)
     requires(is_decimal<decimal>)
 {
-    decltype(decimal::value) int_ = d.value / frac<decimal>();
-    decltype(decimal::value) float_ = d.value % frac<decimal>();
+    decltype(decimal::value) i = d.value / frac<decimal>();
+    decltype(decimal::value) f = d.value % frac<decimal>();
 
     if(d.value < 0)
     {
-        s << '-';
-        int_ = -int_;
-        float_ = -float_;
+        i = -i;
+        if constexpr(!decimal::exponent)
+        {
+            if(i > 0)
+                s << '-';
+        }
+        else
+            s << '-';
+        f = -f;
     }
 
-    s << int_;
+    s << i;
     if constexpr(decimal::exponent)
-        s << "." << uint_fixed<-decimal::exponent>(float_);
+        s << "." << uint_fixed<-decimal::exponent>(f);
     return s;
 }
 
