@@ -141,7 +141,6 @@ void clear_screen()
 
 void parsers_stat(str_holder f)
 {
-    auto log = log_init();
     signals_holder sl;
     mvector<mstring> files = split_s(f);
 

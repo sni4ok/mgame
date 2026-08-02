@@ -350,3 +350,9 @@ print_tuple_t<sep, func, tuple> print_tuple(const tuple& t, func f = func())
     return {f, t};
 }
 
+template<typename type>
+using tuple3 = tuple<type, type, type>;
+
+template<typename type>
+using tuple4 = tuple<type, type, type, type>;
+
