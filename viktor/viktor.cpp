@@ -40,9 +40,7 @@ struct viktor
         for(u32 i = 0; i != count; ++i, ++m)
         {
             if(m->id == msg_book)
-            {
                 messages[m->mb.security_id].push_back(m->mb);
-            }
             else if(m->id == msg_instr)
             {
                 auto it = find_if(instrs.begin(), instrs.end(),
@@ -61,9 +59,7 @@ struct viktor
                 clear(m->mi.security_id);
             }
             else if(m->id == msg_clean)
-            {
                 clear(m->mc.security_id);
-            }
         }
     }
     void send_snapshots()
@@ -83,7 +79,7 @@ struct viktor
             {
                 message_book& mb = sn[m.level_id];
                 price_t price = m.price.value ? m.price : mb.price;
-                ASSERT(price.value)
+                ASSERT(!!price)
                 mb = m;
                 mb.price = price;
             }
@@ -95,7 +91,7 @@ struct viktor
         for(auto& sn: snapshots)
         for(auto& mb: sn.second)
         {
-            if(mb.second.count != count_t())
+            if(!!mb.second.count)
             {
                 static_cast<message_times&>(mb.second) = last_times;
                 s.push_back((message&)mb.second);

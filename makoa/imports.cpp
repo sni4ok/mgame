@@ -198,11 +198,6 @@ struct import_pipe
 {
     volatile bool& can_run;
     mstring params;
-
-    import_pipe(volatile bool& can_run, const mstring& params)
-        : can_run(can_run), params(params)
-    {
-    }
 };
 
 template<typename reader>
@@ -340,11 +335,6 @@ struct import_tcp_client
 {
     volatile bool& can_run;
     mstring params;
-
-    import_tcp_client(volatile bool& can_run, const mstring& params)
-        : can_run(can_run), params(params)
-    {
-    }
 };
 
 void import_tcp_client_start(void* c, void* p)

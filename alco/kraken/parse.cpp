@@ -37,7 +37,7 @@ struct lws_i : sec_id_by_name<lws_impl>
     ttime_t t_time;
 
     lws_i() : sec_id_by_name<lws_impl>(config::instance().push,
-        config::instance().log_lws, char('['), char(']')), cfg(config::instance())
+        config::instance().log_lws, char('['), char(']'), true), cfg(config::instance())
     {
         mstring s = "{\"event\":\"subscribe\",\"pair\":["
             + join_tickers(cfg.tickers) + "],\"subscription\": {";
