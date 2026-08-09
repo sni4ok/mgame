@@ -30,7 +30,7 @@ struct zlib_alloc
     {
         u32 req = items * size;
         if(allocated + req > buf.size()) [[unlikely]]
-            throw str_exception("zlibe::alloc() bad alloc");
+            throw str_exception("zlibe::alloc, bad alloc");
         char_it ret = &buf[allocated];
         allocated += req;
         return (void*)ret;
@@ -41,47 +41,60 @@ struct zlib_alloc
     }
 };
 
-struct zlib_alloc_base
-{
-};
-
-template<bool z_alloc>
-struct zlib_impl : conditional_t<z_alloc, zlib_alloc, zlib_alloc_base>
+struct zlib : zlib_alloc
 {
     mvector<char> dest;
     z_stream strm;
 
-    zlib_impl() : dest(1024 * 1024), strm()
+    zlib() : dest(1024 * 1024), strm()
     {
-        if constexpr(z_alloc)
-        {
-            strm.zalloc = zlib_alloc_func<zlib_alloc>;
-            strm.zfree = zlib_free_func;
-        }
+        strm.zalloc = zlib_alloc_func<zlib_alloc>;
+        strm.zfree = zlib_free_func;
         strm.opaque = this;
     }
-    str_holder decompress(char_cit p, u32 size)
+    str_holder decompress(char_cit p, u64 size)
     {
-        if constexpr(z_alloc)
-            this->decompress_pre();
+        decompress_pre();
+
+        u64 isz = size;
+        u64 osz = dest.size();
+        static const u32 max_sz = limits<u32>::max;
 
         strm.next_in = (Bytef*)p;
-        strm.avail_in = size;
+
+        auto set_avail_in = [&]()
+        {
+            strm.avail_in = min<u64>(max_sz, isz);
+            isz -= strm.avail_in;
+        };
+        set_avail_in();
 
         strm.next_out = (Bytef*)(&dest[0]);
-        strm.avail_out = dest.size();
+
+        auto set_avail_out = [&]()
+        {
+            strm.avail_out = min<u64>(max_sz, osz);
+            osz -= strm.avail_out;
+        };
+        set_avail_out();
 
         int err = inflateInit2(&strm, MAX_WBITS + 16);
         if(err != Z_OK) [[unlikely]]
             throw str_exception("inflateInit2 error");
         
-        err = inflate(&strm, Z_FINISH);
-        if(err == Z_STREAM_END) [[likely]]
+rep:
+        err = inflate(&strm, Z_SYNC_FLUSH);
+        if(err == Z_STREAM_END)
             return str_holder(&dest[0], strm.total_out);
-
+        if(err == Z_OK)
+        {
+            if(!strm.avail_in)
+                set_avail_in();
+            if(!strm.avail_out)
+                set_avail_out();
+            goto rep;
+        }
         throw mexception(es() % "zlib::inflate error for size: " % size);
     }
 };
-
-typedef zlib_impl<true> zlibe;
 

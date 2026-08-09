@@ -44,7 +44,7 @@ char_cit find_last(const mstring& fname, char c)
 struct zip_file
 {
     str_holder data;
-    unique_ptr<zlibe> zip;
+    unique_ptr<zlib> zip;
     char_cit data_it;
     mfile f;
 
@@ -55,14 +55,14 @@ struct zip_file
         else
             return !!f.hfile;
     }
-    u32 zlib_file_sz(const mvector<char>& f, str_holder fn)
+    u64 zlib_file_sz(const mvector<char>& f, str_holder fn)
     {
         if(f.size() < 4)
             throw_exception("zlib_file, bad file ", fn);
         u32 sz = 0;
         memcpy(&sz, f.end() - 4, 4);
         if((f.size() < sz / 20) || (f.size() > 1024 && f.size() > sz / 2))
-            throw_exception("zlib_file, probably bad file ", fn);
+            return f.size() * 10;
         return sz;
     }
     void open(char_cit fname)
@@ -73,9 +73,9 @@ struct zip_file
         if(fn.size() > 3 && str_holder(fn.end() - 3, fn.end()) == ".gz")
         {
             mvector<char> f = read_file(fname);
-            u32 data_sz = zlib_file_sz(f, fn);
+            u64 data_sz = zlib_file_sz(f, fn);
             if(!zip)
-                zip.reset(new zlibe);
+                zip.reset(new zlib);
             zip->dest.resize(data_sz);
             data = zip->decompress(f.begin(), f.size());
             data_it = data.begin();
@@ -152,7 +152,6 @@ class last_used_c : public map
     value_type* v = nullptr;
 
 public:
-
     value_type& operator[](const key_type& key)
     {
         if(key == last)
@@ -343,7 +342,6 @@ struct ifile
         }
         return first;
     }
-
     static ino_t file_ino(int handle, u64* fsize = nullptr)
     {
         struct stat st;
@@ -353,7 +351,6 @@ struct ifile
             *fsize = st.st_size;
         return st.st_ino;
     }
-
     ttime_t __add_file(const mstring& fname)
     {
         bool last_file = fname == main_file.name;
@@ -440,7 +437,6 @@ struct ifile
         }
         return ttime_t();
     }
-
     ttime_t add_file(const mstring& fname)
     {
         try
@@ -453,8 +449,7 @@ struct ifile
         }
         return ttime_t();
     }
-
-    void parse_folder(const mstring& f, u64 tfrom, u64 tto,
+    void parse_folder(const mstring& f, i64 tfrom, i64 tto,
         date df, date dt, const mstring& dir, const u16* year = nullptr)
     {
         dirent **ee;
@@ -487,7 +482,8 @@ struct ifile
             {
                 auto is_number = [](str_holder s)
                 {
-                    for(char c: s) {
+                    for(char c: s)
+                    {
                         if(c < '0' || c > '9')
                             return false;
                     }
@@ -516,27 +512,22 @@ struct ifile
             free(ee[i]);
         free(ee);
     }
-
     void read_directory(const mstring& fname, ttime_t tf, ttime_t tt)
     {
         char_cit it = find_last(fname, '/') + 1;
         mstring dir(fname.begin(), it);
         mstring f(it, fname.end());
-        u64 tfrom = main_file.tf.value / frac<ttime_t>(),
+        i64 tfrom = main_file.tf.value / frac<ttime_t>(),
              tto = main_file.tt.value / frac<ttime_t>();
-
         date df = parse_time(tf).date, dt = parse_time(tt).date;
-
         parse_folder(f, tfrom, tto, df, dt, dir, nullptr);
         dir_files.push_back(fname);
     }
-
     void load_cb()
     {
         if(next_file())
             cb.read(cur_file, nt.name, nt.from, nt.off);
     }
-
     bool next_file()
     {
         if(nt.tt > main_file.tt)
@@ -551,7 +542,6 @@ struct ifile
         }
         return false;
     }
-
     ifile(volatile bool& can_run, const mstring& fname, ttime_t tf, ttime_t tt, bool history)
         : can_run(can_run), main_file({fname, tf, tt, 0, 0, 0}),
         nt(), history(history), last_file_check_time()
@@ -560,7 +550,6 @@ struct ifile
         load_cb();
         ping.id = msg_ping;
     }
-
     bool last_file_moved()
     {
         if(!!cur_file.zip)
@@ -584,7 +573,6 @@ struct ifile
         }
         return false;
     }
-
     u32 read(char_it buf, u32 buf_size)
     {
         if(buf_size % message_size) [[unlikely]]

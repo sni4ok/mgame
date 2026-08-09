@@ -14,7 +14,7 @@ namespace huobi
 struct lws_i : sec_id_by_name<lws_impl>
 {
     config& cfg;
-    zlibe zlib;
+    ::zlib zlib;
 
     static constexpr char end[3] = "}}";
 
