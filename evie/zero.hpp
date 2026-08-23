@@ -9,7 +9,7 @@ struct zero_t
     template<typename type>
     constexpr operator type() const
     {
-        return {0};
+        return type();
     }
 };
 

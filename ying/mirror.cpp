@@ -14,6 +14,8 @@
 
 static ncurses_err e;
 
+#define PROF(a) //MPROFILE(a)
+
 u32 get_security_id(const message& m)
 {
     if(m.id == msg_book)
@@ -97,7 +99,7 @@ stream& operator<<(stream& s, print_dt v)
 
 void wstr(window& w, int y, int x, char_cit str, int n)
 {
-    MPROFILE("mirror, wstr")
+    PROF("mirror, wstr")
     if(!n)
         return;
 
@@ -109,7 +111,7 @@ void wstr(window& w, int y, int x, char_cit str, int n)
 
 void clear_rectangle(window& w, int yf, int yn, int xf, int xn)
 {
-    MPROFILE("mirror, clear_rectangle")
+    PROF("mirror, clear_rectangle")
     for(int y = yf; y != yf + yn; ++y)
         e = mvwaddnstr(w, y, xf, w.blank_row.begin(), xn);
 }
@@ -420,7 +422,7 @@ struct mirror::impl
     }
     void print_trades(window& w, bool& r)
     {
-        MPROFILE("mirror, print_trades")
+        PROF("mirror, print_trades")
         book_view& c = cur_book();
         if(!c.trades)
             return;
@@ -488,7 +490,7 @@ struct mirror::impl
     void print_book(book_view& c, window& w, bool bids, price_t price,
         const book_leaf& b, u32& row, u32 row_f, bool& r)
     {
-        MPROFILE("mirror, print_book")
+        PROF("mirror, print_book")
         book bo{price, b.count, b.time};
         dp.set(price, b.count);
 
@@ -527,7 +529,7 @@ struct mirror::impl
     }
     void print_order_book(window& w, bool& r)
     {
-        MPROFILE("mirror, print_order_book")
+        PROF("mirror, print_order_book")
         book_view& c = cur_book();
         i32 it = get_top_order(c);
         e = attron(A_BOLD);
@@ -576,7 +578,7 @@ struct mirror::impl
     }
     void print_head(window& w, bool& r)
     {
-        MPROFILE("mirror, print_head")
+        PROF("mirror, print_head")
         if(!dEdP_printed)
         {
             r = true;
@@ -589,7 +591,7 @@ struct mirror::impl
     }
     void refresh(window& w)
     {
-        MPROFILE("mirror, refresh")
+        PROF("mirror, refresh")
         scoped_lock lock(mutex);
         if(!have_updates)
             return;
@@ -631,7 +633,7 @@ struct mirror::impl
     }
     void proceed_key(window& w, int key)
     {
-        MPROFILE("mirror, proceed_key")
+        PROF("mirror, proceed_key")
         if(paused)
             paused = false;
         else if(key == 112) // 'p'
@@ -696,21 +698,21 @@ struct mirror::impl
         {
             static const u32 max_x = 7, max_y = 7;
 
-            if(key == 56)
+            if(key == 56) //8
             {
                 if(y_views >= max_y)
                     return;
 
                 u32 f = views.size();
+                views.resize(f + x_views);
                 ++y_views;
-                views.resize(views.size() + x_views);
                 for(; f != views.size(); ++f)
                 {
                     views[f].sec.init();
                     views[f].set(views[0]);
                 }
             }
-            else if(key == 50)
+            else if(key == 50) //2
             {
                 if(y_views == 1)
                     return;
@@ -724,7 +726,7 @@ struct mirror::impl
                     cur_book().head_msg_printed = false;
                 }
             }
-            else if(key == 54)
+            else if(key == 54) //6
             {
                 if(x_views >= max_x)
                     return;
@@ -736,7 +738,7 @@ struct mirror::impl
                 }
                 ++x_views;
             }
-            else if(key == 52)
+            else if(key == 52) //4
             {
                 if(x_views == 1)
                     return;
@@ -746,7 +748,8 @@ struct mirror::impl
                 {
                     it = views.erase(it);
                     if(i == y_views - 1)
-                        return;
+                        break;
+
                     it -= x_views - 1;
                 }
                 --x_views;
@@ -841,7 +844,7 @@ struct mirror::impl
     {
         int key = -1;
         {
-            MPROFILE("mirror, getch")
+            PROF("mirror, getch")
             key = getch();
         }
         if(key == -1)
@@ -881,7 +884,7 @@ struct mirror::impl
     }
     void proceed(const message& m)
     {
-        MPROFILE("mirror, proceed");
+        PROF("mirror, proceed");
         if(m.id == msg_ping)
             return;
         u32 security_id = get_security_id(m);

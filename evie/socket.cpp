@@ -190,7 +190,7 @@ void socket_send(int socket, char_cit ptr, u32 sz)
             if(!!send_from)
             {
                 if(cur_ttime_seconds() > send_from + seconds(3))
-                    throw str_exception("socket_send, timeout");
+                    throw mexception(es() % "socket_send, timeout, sz: " % sz);
             }
             else
                 send_from = cur_ttime_seconds();
