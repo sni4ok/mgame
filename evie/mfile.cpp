@@ -104,14 +104,17 @@ mvector<char> read_file(char_cit fname, bool can_empty)
     return buf;
 }
 
-void write_file(char_cit fname, char_cit buf, u64 size, bool trunc)
+void write_file(char_cit fname, char_cit buf, u64 size, bool trunc, u64 offset)
 {
     int flags = O_CREAT | O_APPEND | O_RDWR;
     if(trunc)
         flags |= O_TRUNC;
     int hfile = ::open(fname, flags, S_IWRITE | S_IREAD | S_IRGRP | S_IWGRP);
     if(hfile <= 0)
-        throw_system_failure(es() % "open file " % _str_holder(fname) % " error");
+        throw_system_failure(es() % "write_file open, " % _str_holder(fname));
+
+    if(offset && lseek(hfile, offset, SEEK_SET) < 0)
+        throw_system_failure(es() % "write_file lseek, " % _str_holder(fname));
 
     u64 write_bytes = 0;
     while(write_bytes != size)
@@ -123,7 +126,7 @@ void write_file(char_cit fname, char_cit buf, u64 size, bool trunc)
     }
     ::close(hfile);
     if(write_bytes != size)
-        throw_system_failure(es() % "write_file(), " % _str_holder(fname) % ", size: " % size);
+        throw_system_failure(es() % "write_file, " % _str_holder(fname) % ", size: " % size);
 }
 
 bool get_file_stat(char_cit fname, struct stat& st)

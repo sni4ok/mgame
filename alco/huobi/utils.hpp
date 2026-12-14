@@ -52,12 +52,12 @@ struct zlib : zlib_alloc
         strm.zfree = zlib_free_func;
         strm.opaque = this;
     }
-    str_holder decompress(char_cit p, u64 size)
+    str_holder __decompress(char_it __dest, u64 __dest_size, char_cit p, u64 size)
     {
         decompress_pre();
 
         u64 isz = size;
-        u64 osz = dest.size();
+        u64 osz = __dest_size;
         static const u32 max_sz = limits<u32>::max;
 
         strm.next_in = (Bytef*)p;
@@ -69,7 +69,7 @@ struct zlib : zlib_alloc
         };
         set_avail_in();
 
-        strm.next_out = (Bytef*)(&dest[0]);
+        strm.next_out = (Bytef*)(__dest);
 
         auto set_avail_out = [&]()
         {
@@ -85,7 +85,8 @@ struct zlib : zlib_alloc
 rep:
         err = inflate(&strm, Z_SYNC_FLUSH);
         if(err == Z_STREAM_END)
-            return str_holder(&dest[0], strm.total_out);
+            return str_holder(__dest, strm.total_out);
+
         if(err == Z_OK)
         {
             if(!strm.avail_in)
@@ -94,7 +95,12 @@ rep:
                 set_avail_out();
             goto rep;
         }
+
         throw mexception(es() % "zlib::inflate error for size: " % size);
+    }
+    str_holder decompress(char_cit p, u64 size)
+    {
+        return __decompress(dest.begin(), dest.size(), p, size);
     }
 };
 

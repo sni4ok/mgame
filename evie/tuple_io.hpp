@@ -9,14 +9,12 @@
 #include "string.hpp"
 
 template<typename tuple>
-mstring tuple_to_string(const tuple& v)
+requires(__have_tuple_size<tuple>)
+mstring to_string(const tuple& v)
 {
-    mstring ret;
-    ret.resize(256);
-    buf_stream str(&ret[0], &ret[0] + ret.size());
-    write_tuple_elem<0>(str, v);
-    ret.resize(str.size());
-    return ret;
+    mstream str;
+    str << print_tuple(v);
+    return str.str();
 }
 
 template<int>
@@ -56,7 +54,7 @@ auto __read_csv(char_cit& i, char_cit e, char sep)
 template<typename ... types, typename func>
 void read_csv(func f, str_holder s, char sep = ',', bool skip_empty_lines = true)
 {
-    auto [i, e] = be(s);
+    auto i = s.begin(), e = s.end();
     while(i != e)
     {
         char_cit t = find(i, e, endl);

@@ -27,7 +27,8 @@ struct mfile
 bool read_file(mvector<char>& buf, char_cit fname, bool can_empty = false);
 bool read_file_and_truncate(mvector<char>& buf, char_cit fname, bool can_empty = false);
 mvector<char> read_file(char_cit fname, bool can_empty = false);
-void write_file(char_cit fname, char_cit buf, u64 size, bool trunc);
+void write_file(char_cit fname, char_cit buf, u64 size, bool trunc,
+    u64 offset = 0);
 bool is_file_exist(char_cit fname, u64* fsize = nullptr);
 u64 file_size(char_cit fname);
 void remove_file(char_cit fname);

@@ -73,7 +73,8 @@ void* mmap_create(char_cit params, bool create)
         bool r = lseek(h, mmap_alloc_size, SEEK_SET) >= 0;
         r &= (write(h, "1", 1) == 1);
         r &= (lseek(h, 0, SEEK_SET) >= 0);
-        if(!r) {
+        if(!r)
+        {
             ::close(h);
             throw_system_failure(es() % "mmap creating file error " % _str_holder(params));
         }
@@ -88,7 +89,8 @@ void* mmap_create(char_cit params, bool create)
             if(res)
                 throw_system_failure(es() % "fstat() error for " % _str_holder(params));
             else
-                throw mexception(es() % "mmap_create error for " % _str_holder(params) % ", file_sz: " % i64(st.st_size));
+                throw mexception(es() % "mmap_create error for " % _str_holder(params)
+                    % ", file_sz: " % i64(st.st_size));
         }
     }
 

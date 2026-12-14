@@ -254,19 +254,6 @@ auto apply(func& f, tuple& t)
     ASSERT(false)
 }
 
-template<size_t sz, typename stream, typename ... types>
-void write_tuple_elem(stream& str, const tuple<types...>& p)
-{
-    if constexpr(sizeof...(types))
-    {
-        if constexpr(sz)
-            str << ",";
-        str << get<sz>(p);
-        if constexpr(sizeof...(types) - sz - 1)
-            write_tuple_elem<sz + 1>(str, p);
-    }
-}
-
 template<typename value_type>
 struct type_value
 {
@@ -284,7 +271,7 @@ void tuple_for_each(func f)
     }
 }
 
-template<typename tuple, typename func, size_t sz = 0>
+/*template<typename tuple, typename func, size_t sz = 0>
 void tuple_for_each(const tuple& t, func f)
 {
     if constexpr(tuple_size_v<tuple>)
@@ -293,7 +280,7 @@ void tuple_for_each(const tuple& t, func f)
         if constexpr(tuple_size_v<tuple> - sz - 1)
             tuple_for_each<tuple, func, sz + 1>(t, f);
     }
-}
+}*/
 
 template<typename tuple, template<typename> typename type = type_value, typename func, size_t sz = 0>
 bool tuple_for_each_one(func f)
@@ -349,6 +336,12 @@ print_tuple_t<sep, func, tuple> print_tuple(const tuple& t, func f = func())
 {
     return {f, t};
 }
+
+static const auto print_tp =
+[](auto& str, const auto& v)
+{
+    str << print_tuple(v);
+};
 
 template<typename type>
 using tuple3 = tuple<type, type, type>;

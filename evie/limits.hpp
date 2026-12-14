@@ -4,6 +4,7 @@
 
 #pragma once
 
+#include "type_traits.hpp"
 #include "decimal.hpp"
 #include "pair.hpp"
 

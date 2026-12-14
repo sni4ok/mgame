@@ -9,12 +9,12 @@
 struct print_default
 {
     template<typename stream, typename type>
-    stream& operator()(stream& s, const type& v) const
+    void operator()(stream& s, const type& v) const
     {
-        if constexpr(__is_same(type, const char*))
-            return s << _str_holder(v);
+        if constexpr(__is_same(type, char_cit))
+            s << _str_holder(v);
         else
-            return s << v;
+            s << v;
     }
 };
 

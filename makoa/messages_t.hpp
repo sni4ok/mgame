@@ -40,3 +40,9 @@ struct book : book_head, book_leaf
     }
 };
 
+struct message_brief
+{
+    price_t price;
+    count_t count;
+};
+

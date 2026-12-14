@@ -366,3 +366,32 @@ signals_holder::~signals_holder()
     std::signal(SIGUSR1, SIG_DFL);
 }
 
+bool critical_section::try_lock()
+{
+    return !__atomic_test_and_set(&flag, __ATOMIC_ACQUIRE);
+}
+
+bool critical_section::lock()
+{
+    if(try_lock()) [[likely]]
+        return true;
+    for(u32 i = 0; i != free_lock_count; ++i)
+        if(try_lock())
+            return true;
+
+    { [[unlikely]]
+        mutex.lock();
+        for(;;)
+            if(try_lock())
+                return false;
+    }
+}
+
+void critical_section::unlock(bool free_lock)
+{
+    __atomic_clear(&flag, __ATOMIC_RELEASE);
+
+    if(!free_lock) [[unlikely]]
+        mutex.unlock();
+}
+

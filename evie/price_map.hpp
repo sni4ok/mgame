@@ -385,7 +385,7 @@ template<typename key, typename value, bool less = true, u32 price_cvt = 1000
     >
 struct price_map
 {
-    typedef ::pair2<key> pair;
+    typedef ::pair<key, value> pair;
     typedef key key_type;
     typedef value value_type;
     static const u64 elems = idx_root::elems * idx_node::elems;

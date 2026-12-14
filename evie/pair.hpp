@@ -41,13 +41,6 @@ struct pair
     }
 };
 
-template<typename stream, typename f, typename s>
-stream& operator<<(stream& str, const pair<f, s>& p)
-{
-    str << p.first << ',' << p.second;
-    return str;
-}
-
 template<unsigned i, typename f, typename s>
 const auto& get(const ::pair<f, s>& p)
 {

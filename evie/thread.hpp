@@ -49,39 +49,13 @@ struct scoped_lock : mutex::scoped_lock
 
 struct critical_section
 {
-    bool flag;
+    bool flag = false;
     ::mutex mutex;
     static const u32 free_lock_count = 10;
 
-    critical_section() : flag()
-    {
-    }
-    bool try_lock()
-    {
-        return !__atomic_test_and_set(&flag, __ATOMIC_ACQUIRE);
-    }
-    [[nodiscard]] bool lock()
-    {
-        if(try_lock()) [[likely]]
-            return true;
-        for(u32 i = 0; i != free_lock_count; ++i)
-            if(try_lock())
-                return true;
-
-        { [[unlikely]]
-            mutex.lock();
-            for(;;)
-                if(try_lock())
-                    return false;
-        }
-    }
-    void unlock(bool free_lock)
-    {
-        __atomic_clear(&flag, __ATOMIC_RELEASE);
-
-        if(!free_lock) [[unlikely]]
-            mutex.unlock();
-    }
+    [[nodiscard]] bool try_lock();
+    [[nodiscard]] bool lock();
+    void unlock(bool free_lock);
 
     struct scoped_lock
     {
@@ -158,7 +132,6 @@ struct t_func : thread_func
     t_func(func f, const params& p) : f(f), p(p)
     {
     }
-
     void run()
     {
         apply(f, p);

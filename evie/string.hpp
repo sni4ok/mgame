@@ -14,7 +14,6 @@ struct buf_stream : ios_base
     buf_stream(char_it from, char_it to) : from(from), cur(from), to(to)
     {
     }
-
     template<u64 size>
     buf_stream(char (&v)[size]) : from(v), cur(from), to(from + size)
     {
